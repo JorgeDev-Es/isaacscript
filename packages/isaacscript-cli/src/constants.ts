@@ -29,6 +29,7 @@ function getModUploaderPath(
   platform: NodeJS.Platform = process.platform,
   environment: NodeJS.ProcessEnv = process.env,
 ): string {
+  console.log(platform, ",", environment)
   const isWSL =
     platform === "linux"
     && (environment["WSL_DISTRO_NAME"] !== undefined

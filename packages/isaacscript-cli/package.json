@@ -58,6 +58,7 @@
     "yaml": "catalog:"
   },
   "devDependencies": {
+    "@types/bun": "1.5.0",
     "@types/figlet": "catalog:",
     "@types/klaw-sync": "catalog:",
     "@types/prompt": "catalog:",

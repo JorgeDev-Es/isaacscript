@@ -91,7 +91,6 @@
     "complete-common": "catalog:",
     "complete-lint": "catalog:",
     "complete-node": "catalog:",
-    "eslint": "catalog:",
     "prettier": "catalog:",
     "typescript": "catalog:"
   }

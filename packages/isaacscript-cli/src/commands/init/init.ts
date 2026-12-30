@@ -21,6 +21,7 @@ import { getModsDirectory } from "./getModsDirectory.js";
 import { getProjectPath } from "./getProjectPath.js";
 import { getSaveSlot } from "./getSaveSlot.js";
 import { vsCodeInit } from "./vsCode.js";
+import type { PackageManagerOptions } from "../../interfaces/packageManager.d.ts";
 
 export const initCommand = new Command()
   .command("init [name]")
@@ -97,11 +98,7 @@ function validateSaveSlot(valueString: string): number {
   return valueNumber;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const initOptions = initCommand.opts();
-type InitOptions = typeof initOptions;
-
-async function init(name: string | undefined, options: InitOptions) {
+async function init(name: string | undefined, options: PackageManagerOptions) {
   const {
     forceName,
     skipGit,
@@ -114,8 +111,6 @@ async function init(name: string | undefined, options: InitOptions) {
   } = options;
 
   await printBanner();
-
-  const packageManager = await getPackageManagerUsedForNewProject(options);
 
   // Prompt the end-user for some information (and validate it as we go).
   const { projectPath, shouldCreateNewDir } = await getProjectPath(
@@ -155,13 +150,12 @@ async function init(name: string | undefined, options: InitOptions) {
     saveSlot,
     gitRemoteURL,
     skipInstall,
-    packageManager,
     dev,
     verbose,
   );
 
   await vsCodeInit(projectPath, vscode, yes, verbose);
-  printIsaacScriptMessage(projectPath, projectName, packageManager);
+  printIsaacScriptMessage(projectPath, projectName);
 }
 
 function printIsaacScriptMessage(

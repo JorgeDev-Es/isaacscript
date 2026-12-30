@@ -50,7 +50,6 @@ export async function createProject(
   saveSlot: number | undefined,
   gitRemoteURL: string | undefined,
   skipInstall: boolean,
-  packageManager: PackageManager,
   dev: boolean,
   verbose: boolean,
 ): Promise<void> {
@@ -62,7 +61,7 @@ export async function createProject(
   await createConfigFile(projectPath, config);
 
   await copyStaticFiles(projectPath);
-  await copyDynamicFiles(projectName, projectPath, packageManager, dev);
+  await copyDynamicFiles(projectName, projectPath, dev);
 
   // There is no package manager lock files yet, so we have to pass "false" to this function.
   const updated = await updatePackageJSONDependencies(
@@ -77,8 +76,8 @@ export async function createProject(
 
   await fixTypeScriptVersionInPackageJSON(projectPath);
 
-  installNodeModules(projectPath, skipInstall, packageManager, verbose);
-  formatFiles(projectPath, packageManager, verbose);
+  installNodeModules(projectPath, skipInstall, verbose);
+  formatFiles(projectPath, verbose);
 
   // Only make the initial commit once all of the files have been copied and formatted.
   await initGitRepository(projectPath, gitRemoteURL, verbose);
@@ -324,11 +323,10 @@ function installNodeModules(
     return;
   }
 
-  const command = getPackageManagerInstallCommand(packageManager);
   console.log(
-    `Installing node modules with "${command}"... (This can take a long time.)`,
+    `Installing node modules with Bun...`,
   );
-  execShellString(command, verbose, false, projectPath);
+  execShellString("bun install", verbose, false, projectPath);
 }
 
 function formatFiles(

@@ -22,6 +22,12 @@ import { getPackageManagerUsedForExistingProject } from "../../packageManager.js
 import { getModTargetDirectoryName } from "../../utils.js";
 import { compileAndCopy } from "../copy/copy.js";
 
+/**
+ * Publishes an IsaacScript mod.
+ *
+ * @param dryRun - Whether to perform a dry run (default: false).
+ * @param verbose - Whether to show verbose output (default: false).
+ */
 export async function publishIsaacScriptMod(
   dryRun: boolean,
   verbose: boolean,

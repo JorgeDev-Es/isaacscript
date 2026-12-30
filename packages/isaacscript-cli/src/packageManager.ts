@@ -7,15 +7,9 @@ import {
   getPackageManagersForProject,
 } from "complete-node";
 import { CWD } from "./constants.js";
+import type { PackageManagerOptions } from "./interfaces/packageManager.d.ts";
 
-export const PACKAGE_MANAGER_USED_FOR_ISAACSCRIPT = PackageManager.npm;
-
-interface PackageManagerOptions {
-  readonly npm: boolean;
-  readonly yarn: boolean;
-  readonly pnpm: boolean;
-  readonly dev?: boolean;
-}
+export const PACKAGE_MANAGER_USED_FOR_ISAACSCRIPT = PackageManager.bun;
 
 export async function getPackageManagerUsedForNewProject(
   options: PackageManagerOptions,
@@ -24,17 +18,6 @@ export async function getPackageManagerUsedForNewProject(
   if (packageManagerFromOptions !== undefined) {
     return packageManagerFromOptions;
   }
-
-  return getDefaultPackageManager();
-}
-
-/**
- * Previously, this function determined the package manager based on certain commands existing.
- * However, this is undesirable because some projects might prefer `npm`, even if they are forced to
- * use other package managers for other projects.
- */
-function getDefaultPackageManager(): PackageManager {
-  return PackageManager.npm;
 }
 
 export async function getPackageManagerUsedForExistingProject(): Promise<PackageManager> {
@@ -58,22 +41,7 @@ export async function getPackageManagerUsedForExistingProject(): Promise<Package
 }
 
 async function getPackageManagerFromOptions(options: PackageManagerOptions) {
-  if (options.dev === true) {
-    const packageManagerCommandExists = await commandExists(
-      PACKAGE_MANAGER_USED_FOR_ISAACSCRIPT,
-    );
-    if (!packageManagerCommandExists) {
-      fatalError(
-        `You specified the "--dev" option, but "${chalk.green(
-          PACKAGE_MANAGER_USED_FOR_ISAACSCRIPT,
-        )}" does not seem to be a valid command. The IsaacScript monorepo uses ${PACKAGE_MANAGER_USED_FOR_ISAACSCRIPT}, so in order to initiate a linked development mod, you must also have ${PACKAGE_MANAGER_USED_FOR_ISAACSCRIPT} installed. Try running "corepack enable" to install it.`,
-      );
-    }
-
-    return PACKAGE_MANAGER_USED_FOR_ISAACSCRIPT;
-  }
-
-  if (options.npm) {
+  if (PackageManager.npm) {
     const npmExists = await commandExists("npm");
     if (!npmExists) {
       fatalError(
@@ -86,7 +54,7 @@ async function getPackageManagerFromOptions(options: PackageManagerOptions) {
     return PackageManager.npm;
   }
 
-  if (options.yarn) {
+  if (PackageManager.yarn) {
     const yarnExists = await commandExists("yarn");
     if (!yarnExists) {
       fatalError(
@@ -99,7 +67,7 @@ async function getPackageManagerFromOptions(options: PackageManagerOptions) {
     return PackageManager.yarn;
   }
 
-  if (options.pnpm) {
+  if (PackageManager.pnpm) {
     const pnpmExists = await commandExists("pnpm");
     if (!pnpmExists) {
       fatalError(
@@ -112,5 +80,16 @@ async function getPackageManagerFromOptions(options: PackageManagerOptions) {
     return PackageManager.pnpm;
   }
 
-  return undefined;
+  if (PackageManager.bun) {
+    const bunExists = await commandExists("bun");
+    if (!bunExists) {
+      fatalError(
+        `You specified the "--bun" option, but "${chalk.green(
+          "bun",
+        )}" does not seem to be a valid command.`,
+      );
+    }
+
+    return PackageManager.bun;
+  }
 }
