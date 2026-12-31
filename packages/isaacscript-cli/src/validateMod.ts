@@ -10,9 +10,8 @@ import {
   isFile,
 } from "complete-node";
 import path from "node:path";
-import { CWD, METADATA_XML, PROJECT_NAME } from "./constants.js";
+import { CWD, METADATA_XML } from "./constants.js";
 import { execShellString } from "./exec.js";
-import { getPackageManagerUsedForExistingProject } from "./packageManager.js";
 
 /**
  * We want "typescript" and some of the other dependencies to be in "devDependencies" instead of

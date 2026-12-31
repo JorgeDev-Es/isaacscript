@@ -4,7 +4,6 @@ import { assertObject, isArray, isObject } from "complete-common";
 import { fatalError, getJSONC } from "complete-node";
 import {
   ISAACSCRIPT_SCHEMA_PATH,
-  PROJECT_NAME,
   TSCONFIG_JSON,
   TSCONFIG_JSON_PATH,
 } from "./constants.js";

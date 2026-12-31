@@ -1,6 +1,6 @@
 import chalk from "chalk";
 import { COMPILATION_SUCCESSFUL_MESSAGE } from "../../constants.js";
-import { getTime } from "../../utils.js";
+import { getTime } from "../../services/utils.js";
 import { sendMsgToSaveDatWriter } from "./spawnSaveDatWriter.js";
 
 export function notifyGameMsg(data: string): void {

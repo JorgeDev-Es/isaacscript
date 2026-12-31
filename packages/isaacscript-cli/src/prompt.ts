@@ -1,9 +1,9 @@
 // Both the Inquirer.js library and the Prompts library have a bug where text is duplicated in a Git
 // Bash terminal. Thus, we revert to using the simpler Prompt library.
 
-import chalk from "chalk";
 import { ReadonlySet, parseIntSafe } from "complete-common";
 import { fatalError } from "complete-node";
+import { styleText } from "node:util";
 import prompt from "prompt";
 
 const VALID_YES_RESPONSES = new ReadonlySet(["y", "ye", "yes"]);
@@ -12,7 +12,7 @@ const VALID_NO_RESPONSES = new ReadonlySet(["n", "no"]);
 export function promptInit(): void {
   // Override some of the prompt library's default values:
   // https://github.com/flatiron/prompt#customizing-your-prompt
-  prompt.message = chalk.green("?");
+  prompt.message = styleText("green", "?");
   prompt.delimiter = " ";
   prompt.colors = false;
 }
@@ -28,7 +28,7 @@ export async function getInputYesNo(
   const n = defaultValue ? "n" : "N";
 
   const questionSuffix = `(${y}\\${n})`;
-  const description = `${chalk.bold(msg)} ${chalk.gray(questionSuffix)}`;
+  const description = `${styleText("bold", msg)} ${styleText("dim", questionSuffix)}`;
 
   const { response } = await prompt.get({
     properties: {
@@ -69,9 +69,9 @@ export async function getInputString(
 ): Promise<string> {
   prompt.start();
 
-  let description = chalk.bold(msg);
+  let description = styleText("bold", msg);
   if (defaultValue !== undefined) {
-    description += ` ${chalk.gray(`(${defaultValue})`)}`;
+    description += ` ${styleText("dim", `(${defaultValue})`)}`;
   }
 
   const { response } = await prompt.get({

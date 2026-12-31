@@ -7,7 +7,7 @@ import {
   MAIN_LUA,
   MOD_SOURCE_PATH,
 } from "../../constants.js";
-import { getModTargetDirectoryName } from "../../utils.js";
+import { getModTargetDirectoryName } from "../../services/utils.js";
 import { notifyGameCommand, notifyGameMsg } from "./notifyGame.js";
 
 const SUBPROCESS_NAME = "modDirectorySyncer";

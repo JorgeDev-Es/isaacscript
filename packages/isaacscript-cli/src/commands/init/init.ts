@@ -21,7 +21,7 @@ import { getModsDirectory } from "./getModsDirectory.js";
 import { getProjectPath } from "./getProjectPath.js";
 import { getSaveSlot } from "./getSaveSlot.js";
 import { vsCodeInit } from "./vsCode.js";
-import type { PackageManagerOptions } from "../../interfaces/packageManager.d.ts";
+import type { PackageManagerOptions } from "../../interfaces/commandsObjects.js";
 
 export const initCommand = new Command()
   .command("init [name]")

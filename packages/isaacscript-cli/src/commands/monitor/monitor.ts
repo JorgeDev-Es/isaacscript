@@ -21,7 +21,7 @@ import {
   PACKAGE_MANAGER_USED_FOR_ISAACSCRIPT,
   getPackageManagerUsedForExistingProject,
 } from "../../packageManager.js";
-import { getModTargetDirectoryName } from "../../utils.js";
+import { getModTargetDirectoryName } from "../../services/utils.js";
 import {
   validateDepsInstalled,
   validateInIsaacScriptProject,

@@ -13,7 +13,7 @@ import { MOD_SOURCE_PATH } from "../../constants.js";
 import { prepareCustomStages } from "../../customStage.js";
 import { execShellString } from "../../exec.js";
 import { getPackageManagerUsedForExistingProject } from "../../packageManager.js";
-import { getModTargetDirectoryName } from "../../utils.js";
+import { getModTargetDirectoryName } from "../../services/utils.js";
 
 export const copyCommand = new Command()
   .command("copy")

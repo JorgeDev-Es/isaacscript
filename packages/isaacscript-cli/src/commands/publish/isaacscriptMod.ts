@@ -19,7 +19,7 @@ import {
 import { execExe, execShell, execShellString } from "../../exec.js";
 import { getReleaseGitCommitMessage, gitCommitAllAndPush } from "../../git.js";
 import { getPackageManagerUsedForExistingProject } from "../../packageManager.js";
-import { getModTargetDirectoryName } from "../../utils.js";
+import { getModTargetDirectoryName } from "../../services/utils.js";
 import { compileAndCopy } from "../copy/copy.js";
 
 /**

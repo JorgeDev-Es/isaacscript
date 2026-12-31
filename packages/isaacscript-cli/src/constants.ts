@@ -29,7 +29,6 @@ function getModUploaderPath(
   platform: NodeJS.Platform = process.platform,
   environment: NodeJS.ProcessEnv = process.env,
 ): string {
-  console.log(platform, ",", environment)
   const isWSL =
     platform === "linux"
     && (environment["WSL_DISTRO_NAME"] !== undefined
@@ -45,10 +44,6 @@ const { version, description } = await getPackageJSONFieldsMandatory(
   "version",
   "description",
 );
-
-export const PROJECT_NAME = "IsaacScript"; // We want to capitalize the name.
-export const PROJECT_VERSION = version;
-export const PROJECT_DESCRIPTION = description;
 
 // `isaacscript`
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
