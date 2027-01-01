@@ -36,3 +36,25 @@ export function validateBunVersion(): void {
   );
   process.exit(1);
 }
+
+export function validateSteamCMD(): boolean {
+  const result = Bun.which("steamcmd")
+  if (!result) {
+    console.error(`SteamCMD not found in your system's PATH.`);
+    console.error(`Please install SteamCMD before using IsaacScript.`);
+    return false
+  }
+
+  return true
+}
+
+export function validateGit(): boolean {
+  const result = Bun.which("git")
+  if (!result) {
+    console.error(`Git not found in your system's PATH.`);
+    console.error(`Please install Git before using IsaacScript.`);
+    return false
+  }
+
+  return true
+}

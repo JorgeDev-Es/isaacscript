@@ -22,7 +22,7 @@ export interface publishCommandOptions {
   /** Target audience for the mod.*/
   target?: 'workshop' | 'npm';
   /** Commit/tag changes and push them to the Git remote. */
-  gitPush: boolean;
+  gitPush: string;
   /** Create a GitHub Release using the GitHub CLI (`gh`). */
   pushAndRelease: boolean;
 }

@@ -1,4 +1,3 @@
-import { getPackageJSONFieldsMandatory } from "complete-node";
 import os from "node:os";
 import path from "node:path";
 
@@ -38,13 +37,6 @@ function getModUploaderPath(
 }
 
 const packageRoot = path.resolve(import.meta.dirname, "..");
-const { version, description } = await getPackageJSONFieldsMandatory(
-  packageRoot,
-  "name",
-  "version",
-  "description",
-);
-
 // `isaacscript`
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
 

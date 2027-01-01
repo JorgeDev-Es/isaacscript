@@ -7,24 +7,20 @@ export async function updateDependencies(
   verbose: boolean,
 ) {
 
-  if (dryRun) {
-    console.log("Dry-running `bun update --latest`...")
-    runShell("bun update --latest --dry-run", false)
-    return;
+  if (!dryRun) {
+    const result = await runShell("bun", ["update", "--latest"], verbose)
+    console.log(result.exitCode === 0 ? result.stderr : result.stdout)
+  } else {
+    console.log("[Dry-run] `bun update --latest`...")
+    const result = await runShell("bun", ["update", "--latest", "--dry-run"], verbose)
   }
-
-  console.log('Updating dependencies with bun install...');
-  runShell("bun update --latest", verbose)
 }
 
 export async function buildProject(dryRun: boolean, verbose: boolean) {
   if (dryRun) {
-    console.log("Dry-running `bun run build`...")
-    await build({
-      entrypoints: ["src/main.ts"]
-    })
+    console.log("[Dry-run] `bun run build`...")
     return;
   }
 
-  runShell("bun run build", verbose)
+  runShell("bun", ["run", "build"], verbose)
 }

@@ -1,16 +1,3 @@
-/* eslint-disable unicorn/no-unreadable-new-expression */
-
-import type { PackageManager } from "complete-node";
-import {
-  fatalError,
-  getPackageJSONField,
-  getPackageJSONVersion,
-  getPackageManagerInstallCommand,
-  isFile,
-  readFile,
-  updatePackageJSONDependencies,
-  writeFile,
-} from "complete-node";
 import { execShell, execShellString } from "../../exec.js";
 import { getIsaacScriptModMissingFile } from "../../validateMod.js";
 import { publishIsaacScriptMod } from "./isaacscriptMod.js";
@@ -20,6 +7,8 @@ import { runShell } from "../../services/runCommands.js";
 import { incrementVersion, setVersion, validateVersionFormat } from "../../services/version.js";
 import { buildProject, updateDependencies } from "../../services/packageManager.js";
 import { publishToSteamWorkshop } from "../../services/steamworkshop.js";
+import { validateGit } from "../../services/validateTools.js";
+import { commitAll, pushAll } from "../../services/git.js";
 
 // export const publishCommand = new Command()
 //   .command("publish")
@@ -52,21 +41,40 @@ import { publishToSteamWorkshop } from "../../services/steamworkshop.js";
 export default async function publish(options: publishCommandOptions) {
   const { dryRun, forceVersion, target, gitPush: GitPush, pushAndRelease: githubRelease, verbose } = options
 
+  console.log("Starting publish process...")
   await prePublish(options);
 
-  if (!target || target.length === 0 && !GitPush && !githubRelease) {
+  if ((!target || target.length === 0) && !GitPush && !githubRelease) {
     console.log("Your mod is ready to publish manually.")
     console.log("If you want to upload automatically to the Steam Workshop, npm, GitHub repository, or GitHub release, use the --workshop, --npm, --push,  or --github-release flag respectively.")
     return
   }
 
-  if (target.includes("workshop")) {
-    publishToSteamWorkshop(dryRun);
-  } else if (target.includes("npm")) {
-
+  if (target?.includes("workshop")) {
+    console.log("Publishing to Steam Workshop...")
+    await publishToSteamWorkshop(dryRun);
+    console.log("Successfully published to Steam Workshop.");
+  } else if (target?.includes("npm")) {
+    console.log("Publishing to npm...")
+    console.log("Successfully published to npm.");
   }
 
-  if (GitPush) { }
+  if (GitPush) {
+    console.log("Pushing to GitHub Repo...")
+    const committed = await commitAll(GitPush)
+
+    if (!committed) {
+      return
+    }
+
+    const pushed = await pushAll()
+
+    if (!pushed) {
+      return
+    }
+
+    console.log("Successfully pushed to GitHub Repo.")
+  }
 
   if (githubRelease) {
 
@@ -81,59 +89,34 @@ async function prePublish(options: publishCommandOptions) {
   const { dryRun, verbose, updateDeps, skipIncrement, skipBuild, skipLint, major, minor, forceVersion } = options;
 
   if (updateDeps) {
+    console.log('Updating dependencies with bun install...');
     await updateDependencies(dryRun, verbose);
   }
 
   if (forceVersion) {
+    console.log(`Setting version to ${forceVersion}`)
     validateVersionFormat(forceVersion)
 
-    await setVersion(forceVersion)
+    await setVersion(forceVersion, dryRun, verbose)
   } else if (!skipIncrement) {
-    await incrementVersion(verbose, major, minor);
+    console.log("Incrementing version...")
+    await incrementVersion(major, minor, dryRun, verbose);
   }
   if (!skipBuild) {
+    console.log("Building project...")
     await buildProject(dryRun, verbose);
   }
 
   if (!skipLint) {
-    runShell("bun lint", verbose);
+    console.log("Linting project...")
+    const result = await runShell("bun", ["lint"], verbose);
+
+    if (result.exitCode !== 0 && !dryRun) {
+      console.log("Linting process failed. Please fix the issues and try again.")
+      process.exit(1)
+    } else if (result.exitCode !== 0 && dryRun) {
+      console.log("Linting process failed. You can continue due to --dry-run, but you must fix these issues before publishing...")
+      return
+    }
   }
-}
-
-function tryRunNPMScript(scriptName: string, verbose: boolean) {
-  console.log(`Running: ${scriptName}`);
-  const { exitStatus, stdout } = execShell(
-    "npm",
-    ["run", scriptName],
-    verbose,
-    true,
-  );
-
-  if (exitStatus !== 0) {
-    execShellString("git reset --hard", verbose); // Revert the version changes.
-    fatalError(`Failed to run "${scriptName}":`, stdout);
-  }
-}
-
-async function publishTypeScriptProject(dryRun: boolean, verbose: boolean) {
-  const projectName = await getPackageJSONField(undefined, "name");
-  const version = await getPackageJSONVersion(undefined);
-
-  if (dryRun) {
-    execShellString("git reset --hard", verbose); // Revert the version changes.
-  } else {
-    const releaseGitCommitMessage = getReleaseGitCommitMessage(version);
-    gitCommitAllAndPush(releaseGitCommitMessage, verbose);
-
-    // - The "--access=public" flag is only technically needed for the first publish (unless the
-    //   package is a scoped package), but it is saved here for posterity.
-    // - The "--ignore-scripts" flag is needed since the "npm publish" command will run the
-    //   "publish" script in the "package.json" file, causing an infinite loop.
-    execShellString("npm publish --access=public --ignore-scripts", verbose);
-  }
-
-  const dryRunSuffix = dryRun ? " (dry-run)" : "";
-  console.log(
-    `Published ${projectName} version ${version} successfully${dryRunSuffix}.`,
-  );
 }

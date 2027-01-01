@@ -31,12 +31,12 @@
 //   - Last release in 2023.
 
 import { buildChoiceParser, buildCommand, buildApplication, Application, buildRouteMap, CommandContext, StricliIntegration, version } from "@stricli/core";
-import { checkCommand } from "./commands/check/check.js";
-import { copyCommand } from "./commands/copy/copy.js";
-import { initCommand } from "./commands/init/init.js";
-import { monitorCommand } from "./commands/monitor/monitor.js";
-import { nukeCommand } from "./commands/nuke/nuke.js";
-import { updateCommand } from "./commands/update/update.js";
+// import { checkCommand } from "./commands/check/check.js";
+// import { copyCommand } from "./commands/copy/copy.js";
+// import { initCommand } from "./commands/init/init.js";
+// import { monitorCommand } from "./commands/monitor/monitor.js";
+// import { nukeCommand } from "./commands/nuke/nuke.js";
+// import { updateCommand } from "./commands/update/update.js";
 
 /**
  * Parses the command line arguments using stricli.
@@ -133,9 +133,10 @@ export function parseArgs(): Application<CommandContext> {
           optional: true,
         },
         gitPush: {
-          kind: "boolean",
-          brief: "Commit/tag changes and push them to the Git remote.",
-          default: false,
+          kind: "parsed",
+          brief: "Commit/tag changes and push them to the Git remote. Commit message is needed.",
+          parse: String,
+          default: "",
         },
         pushAndRelease: {
           kind: "boolean",

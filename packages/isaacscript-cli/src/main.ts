@@ -1,18 +1,17 @@
 #!/usr/bin/env bun
 
+import { $ } from "bun";
 import { parseArgs } from "./parseArgs.js";
+import { runShell } from "./services/runCommands.js";
 // import { promptInit } from "./prompt.js";
-import { validateBunVersion } from "./services/validateNodeVersion.js";
+import { validateBunVersion } from "./services/validateTools.js";
 import { run } from "@stricli/core";
-import { setVersionToPackageJSON } from "./services/version.js";
-import { validateSteamCMD } from "./services/steamworkshop.js";
-
 
 await main();
 
 async function main() {
   validateBunVersion();
-  // promptInit();
+  // // promptInit();
   const app = parseArgs();
   await run(app, process.argv.slice(2), { process })
 }
